@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Socket.IO Chat</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+      }
+
+      #messages {
+        min-height: 200px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+
+      .message {
+        padding: 10px;
+        margin-bottom: 10px;
+        background: #f0f0f0;
+        border-radius: 5px;
+      }
+
+      .confirmation {
+        color: green;
+        font-size: 14px;
+      }
+
+      form {
+        display: flex;
+        gap: 10px;
+      }
+
+      input {
+        flex: 1;
+        padding: 10px;
+      }
+
+      button {
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>My Socket.IO Chat</h1>
+
+    <div id="messages"></div>
+
+    <form id="messageForm">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Enter your message..."
+        autocomplete="off"
+      />
+
+      <button type="submit">Send Message</button>
+    </form>
+
+    <!-- Load the Socket.IO client library -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+      // Connect to the Socket.IO server
+      const socket = io();
+
+      const messageForm = document.getElementById("messageForm");
+      const messageInput = document.getElementById("messageInput");
+      const messages = document.getElementById("messages");
+
+      // Handle form submission
+      messageForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message) return;
+
+        // Send the message to the server
+        socket.emit("chat message", message, (response) => {
+          // Display the server acknowledgement
+          const messageElement = document.createElement("div");
+          messageElement.classList.add("message");
+
+          const sentText = document.createElement("p");
+          sentText.textContent = `You: ${message}`;
+
+          const confirmationText = document.createElement("p");
+          confirmationText.classList.add("confirmation");
+          confirmationText.textContent = response.message;
+
+          messageElement.append(sentText, confirmationText);
+          messages.appendChild(messageElement);
+        });
+
+        messageInput.value = "";
+      });
+    </script>
+  </body>
+</html>
